@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Gestor de OS</title>
+    <style>
+        /* Estilos básicos para a tela de login, podem ser aprimorados */
+        body { font-family: Inter, Roboto, Arial, sans-serif; background-color: #f4f8fb; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+        .login-container { background-color: #fff; padding: 40px; border-radius: 10px; box-shadow: 0 10px 30px rgba(15,23,42,0.1); width: 100%; max-width: 360px; }
+        h2 { text-align: center; color: #0f1724; margin-top: 0; }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; font-size: 13px; color: #6b7280; margin-bottom: 6px; }
+        input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #e6edf3; font-size: 14px; box-sizing: border-box; }
+        button { width: 100%; cursor: pointer; padding: 12px; border-radius: 8px; border: 0; background: #0f62fe; color: white; font-weight: 600; font-size: 16px; transition: background 0.2s ease; }
+        button:hover { background: #0050d1; }
+        .error-message { color: #ef4444; text-align: center; margin-top: 15px; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h2>Gestor de OS & Clientes</h2>
+        <form id="loginForm">
+            <div class="input-group">
+                <label for="username">Usuário</label>
+                <input type="text" id="username" name="username" required>
+            </div>
+            <div class="input-group">
+                <label for="password">Senha</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            <button type="submit">Entrar</button>
+            <p id="errorMessage" class="error-message" style="display: none;"></p>
+        </form>
+    </div>
+
+    <script>
+        // Este script envia os dados para o backend (main.js)
+        const { ipcRenderer } = require('electron');
+
+        document.getElementById('loginForm').addEventListener('submit', (event) => {
+            event.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            // Envia as credenciais para o processo principal do Electron
+            ipcRenderer.send('login-attempt', { username, password });
+        });
+
+        // Ouve a resposta do backend
+        ipcRenderer.on('login-response', (event, { success, message }) => {
+            if (!success) {
+                const errorMessage = document.getElementById('errorMessage');
+                errorMessage.innerText = message;
+                errorMessage.style.display = 'block';
+            }
+            // Se for sucesso, o backend cuidará de abrir a janela principal
+        });
+    </script>
+</body>
+</html>
